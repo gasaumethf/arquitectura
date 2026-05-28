@@ -1,7 +1,25 @@
+
 AWSTemplateFormatVersion: '2010-09-09'
 Description: EC2 creada desde GitHub Actions
 
 Resources:
+
+  MySecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Permitir SSH y HTTP 8080
+
+      SecurityGroupIngress:
+
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          CidrIp: 0.0.0.0/0
 
   MyEC2:
     Type: AWS::EC2::Instance
@@ -9,6 +27,23 @@ Resources:
       AvailabilityZone: us-east-1a
       ImageId: ami-0cca150d127c2216f
       InstanceType: t3.micro
+
+      SecurityGroupIds:
+        - !Ref MySecurityGroup
+
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+
+          yum update -y
+          yum install httpd -y
+
+          sed -i 's/Listen 80/Listen 8080/' /etc/httpd/conf/httpd.conf
+
+          systemctl start httpd
+          systemctl enable httpd
+
+          echo "<h1>Servidor funcionando en puerto 8080</h1>" > /var/www/html/index.html
 
       Tags:
         - Key: Name
@@ -18,3 +53,4 @@ Outputs:
 
   InstanceId:
     Value: !Ref MyEC2
+
