@@ -43,7 +43,7 @@ Resources:
           systemctl start httpd
           systemctl enable httpd
 
-          echo "<h1>Servidor funcionando en puerto 8080</h1>" > /var/www/html/index.html
+          echo "<h1>Mi nueva página</h1><p>Prueba desde GitHub Actions</p>" > /var/www/html/index.html
 
       Tags:
         - Key: Name
